@@ -24,16 +24,7 @@ const submitWaitlist = createServerFn({ method: "POST" })
 
 function RetroAILogo({ className = "h-8 w-auto" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 160 40" fill="none" className={className}>
-      <circle cx="20" cy="20" r="16" stroke="currentColor" strokeWidth="2" fill="none" className="text-indigo-400" />
-      <path d="M14 20l4-4m0 0l4 4m-4-4v10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-indigo-500" />
-      <circle cx="20" cy="20" r="3" fill="currentColor" className="text-cyan-400" />
-      <circle cx="10" cy="14" r="1.5" fill="currentColor" className="text-indigo-400/60" />
-      <circle cx="30" cy="14" r="1.5" fill="currentColor" className="text-indigo-400/60" />
-      <circle cx="10" cy="26" r="1.5" fill="currentColor" className="text-indigo-400/60" />
-      <circle cx="30" cy="26" r="1.5" fill="currentColor" className="text-indigo-400/60" />
-      <text x="44" y="27" fontFamily="Inter, sans-serif" fontWeight="700" fontSize="20" fill="currentColor">RetroAI</text>
-    </svg>
+    <img src="/logo-primary.png" alt="RetroAI" className={className} />
   );
 }
 
@@ -222,6 +213,10 @@ function Home() {
         <div className="mx-auto max-w-7xl px-6 py-8 text-center text-sm text-gray-500">
           <div className="flex items-center justify-center gap-2 mb-4">
             <RetroAILogo className="h-6 w-auto text-gray-400" />
+          </div>
+          <div className="flex items-center justify-center gap-6 mb-4 text-xs text-gray-500">
+            <Link to="/privacy" className="hover:text-gray-300 transition-colors">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-gray-300 transition-colors">Terms of Service</Link>
           </div>
           <p>&copy; {new Date().getFullYear()} RetroAI. Built for engineering teams.</p>
         </div>

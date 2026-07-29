@@ -9,6 +9,15 @@
 // with an already-running server. Every sandbox user has passwordless sudo, so
 // the takeover works across user boundaries.
 import handler from "./dist/server/server.js";
+// Initialize Sentry error monitoring
+try {
+  const Sentry = require("@sentry/node");
+  const dsn = process.env.SENTRY_DSN;
+  if (dsn) {
+    Sentry.init({ dsn, environment: "production", tracesSampleRate: 0.1 });
+    console.log("Sentry initialized ✅");
+  }
+} catch (e) {}
 
 // Pinned, NOT read from the environment. The published preview URL
 // (<label>.<PUBLIC_SITE_DOMAIN>) is reverse-proxied to 0.0.0.0:3000 inside the
@@ -41,6 +50,24 @@ for (let attempt = 1; ; attempt++) {
       hostname: HOST,
       async fetch(req) {
         const { pathname } = new URL(req.url);
+        // Stripe webhook endpoint — bypass TanStack Start server functions
+        if (pathname === "/api/stripe-webhook" && req.method === "POST") {
+          try {
+            const { handleWebhook } = await import("./dist/server/assets/stripe-service-B_CMOW0w.js");
+            const rawBody = await req.text();
+            const signature = req.headers.get("stripe-signature") || "";
+            const result = await handleWebhook(rawBody, signature);
+            return new Response(JSON.stringify(result), {
+              status: "error" in result ? 400 : 200,
+              headers: { "Content-Type": "application/json" },
+            });
+          } catch (err: any) {
+            return new Response(JSON.stringify({ error: err.message }), {
+              status: 500,
+              headers: { "Content-Type": "application/json" },
+            });
+          }
+        }
         if (pathname !== "/") {
           const file = Bun.file(CLIENT_DIR + pathname);
           if (await file.exists()) return new Response(file);

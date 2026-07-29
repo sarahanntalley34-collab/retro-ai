@@ -188,15 +188,15 @@ function DashboardPage() {
       const result = await createCheckout({
         data: { userId: user.id, email: user.email, name: user.name || "", planId },
       });
-      if ("url" in result && result.url) {
+      if ("url" in result && result.url && !result.url.startsWith("/dashboard")) {
+        // Real Stripe Checkout URL — redirect
         window.location.href = result.url;
       } else {
-        // In dev mode (no Stripe keys), mock the upgrade
+        // Mock/dev mode — upgrade directly in DB
         const planResult = await setUserPlan({ data: { userId: user.id, plan: planId } });
         if (planResult.ok) {
           setSubscription(prev => prev ? { ...prev, plan: planId, status: "active" } : null);
           setUser((prev: any) => ({ ...prev, plan: planId }));
-          alert(`Upgraded to ${planId} plan (mock mode — set STRIPE_SECRET_KEY for real billing)`);
         }
       }
     } catch (err) {
@@ -413,6 +413,36 @@ function OverviewView({ user, report, onViewReport, onGenerateRetro, generating,
           {generating ? "Generating..." : "Generate Retro Report"}
         </button>
       </div>
+
+      {/* Onboarding guide for new users */}
+      {!needsTeam && !report && (
+        <div className="rounded-xl border border-indigo-500/20 bg-gradient-to-r from-indigo-500/5 to-purple-500/5 p-6">
+          <h3 className="text-lg font-semibold text-indigo-300">Welcome to RetroAI! 🚀</h3>
+          <p className="mt-2 text-sm text-gray-400">Here's how to get your first retro report in 3 steps:</p>
+          <ol className="mt-4 space-y-3">
+            <li className="flex items-start gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-bold text-indigo-400">1</span>
+              <div><p className="text-sm font-medium text-gray-200">Connect GitHub</p><p className="text-xs text-gray-500">Go to Settings and connect your GitHub account with OAuth</p></div>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-bold text-indigo-400">2</span>
+              <div><p className="text-sm font-medium text-gray-200">Run Sprint Analysis</p><p className="text-xs text-gray-500">Head to Sprint Analysis, pick a repo, set your dates, and run the analysis</p></div>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-500/20 text-xs font-bold text-indigo-400">3</span>
+              <div><p className="text-sm font-medium text-gray-200">Generate Your Report</p><p className="text-xs text-gray-500">Click "Generate Retro Report" to get AI-powered insights and action items</p></div>
+            </li>
+          </ol>
+          <div className="mt-4 flex gap-3">
+            <Link to="/settings" className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition-colors">
+              Connect GitHub <IconArrowRight />
+            </Link>
+            <Link to="/analysis" className="inline-flex items-center gap-1.5 rounded-lg border border-gray-700 px-4 py-2 text-xs font-semibold text-gray-300 hover:border-gray-600 transition-colors">
+              Try Demo Analysis
+            </Link>
+          </div>
+        </div>
+      )}
 
       {needsTeam ? (
         <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-6 text-center">
